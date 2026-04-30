@@ -181,38 +181,142 @@
       filter: brightness(0.94);
     }
 
-    .card-pink   { background: #f9a8e8; }
-    .card-salmon { background: #f9a89a; }
-    .card-green  { background: #a8e8b4; }
-    .card-yellow { background: #f9ebb4; }
-    .card-blue   { background: #a8d8f9; }
-    .card-lavender { background: #cfb3f9; }
-    .card-peach  { background: #f9c9aa; }
+    .card-cream { background: #fcf0cc; }
 
-    .card-text {
+    .card-inner {
       flex: 1;
       padding-right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-text {
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .card-time {
+      font-size: 11px;
+      opacity: 0.55;
+      font-weight: 400;
+    }
 
-    .archive-mark {
-      width: 30px;
-      height: 30px;
-      background: rgba(0,0,0,0.18);
-      border-radius: 20px;
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-left: 10px;
+      flex-shrink: 0;
+    }
+    .archive-mark, .edit-mark {
+      width: 38px;
+      height: 38px;
+      background: rgba(0,0,0,0.12);
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 600;
-      font-size: 18px;
-      color: #1f1f1f;
       cursor: pointer;
-      backdrop-filter: blur(4px);
-      margin-left: 6px;
+      border: none;
+      transition: background 0.12s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
+    .archive-mark:active, .edit-mark:active {
+      background: rgba(0,0,0,0.28);
+    }
+    .archive-mark svg, .edit-mark svg {
+      width: 16px;
+      height: 16px;
+      stroke: #2a2a2a;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    /* Edit modal - keyboard aware */
+    .edit-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(14px);
+      z-index: 1200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .edit-overlay.active { display: flex; }
+    .edit-sheet {
+      background: #1c1c1e;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 28px 28px 0 0;
+      padding: 20px 20px env(safe-area-inset-bottom, 24px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
+    }
+    .edit-handle {
+      width: 36px;
+      height: 4px;
+      background: #3a3a3c;
+      border-radius: 4px;
+      margin: 0 auto 16px;
+    }
+    .edit-sheet-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #8e8e93;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .edit-textarea {
+      width: 100%;
+      background: #2c2c2e;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 17px;
+      color: #fff;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+      min-height: 110px;
+      -webkit-appearance: none;
+    }
+    .edit-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .edit-cancel-btn {
+      flex: 1;
+      background: #2c2c2e;
+      color: #fff;
+      border: none;
+      padding: 16px 0;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .edit-save-btn {
+      flex: 2;
+      background: #fcf0cc;
+      color: #000;
+      border: none;
+      padding: 16px 0;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .edit-save-btn:active { background: #f5d87a; transform: scale(0.98); }
 
     .empty-dark {
       text-align: center;
@@ -307,6 +411,18 @@
       font-size: 24px;
       font-weight: 600;
     }
+    .clear-archive-btn {
+      background: rgba(255,59,48,0.15);
+      border: none;
+      color: #ff453a;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+    }
+    .clear-archive-btn:active { background: rgba(255,59,48,0.3); }
     .close-drawer {
       background: #2c2c2e;
       border: none;
@@ -395,11 +511,11 @@
       <div class="hicon" id="searchToggleBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
-      <div class="hicon" id="archiveDrawerBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15"/><path d="M10 11L12 13L14 11"/><line x1="12" y1="3" x2="12" y2="13"/></svg>
-      </div>
       <div class="hicon" id="refreshBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </div>
+      <div class="hicon" id="archiveDrawerBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
       </div>
     </div>
   </div>
@@ -438,13 +554,28 @@
 <div class="drawer-panel" id="drawerPanel">
   <div class="drawer-header">
     <h3>archive</h3>
-    <button class="close-drawer" id="closeDrawerBtn">✕</button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="clear-archive-btn" id="clearArchiveBtn">clear all</button>
+      <button class="close-drawer" id="closeDrawerBtn">✕</button>
+    </div>
   </div>
   <div class="drawer-search">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input type="text" id="archiveSearchInput" placeholder="filter notes...">
   </div>
   <div class="drawer-list" id="drawerListContainer"></div>
+</div>
+
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-sheet">
+    <div class="edit-handle"></div>
+    <div class="edit-sheet-title">Edit Note</div>
+    <textarea class="edit-textarea" id="editTextarea" rows="5"></textarea>
+    <div class="edit-actions">
+      <button class="edit-cancel-btn" id="editCancelBtn">cancel</button>
+      <button class="edit-save-btn" id="editSaveBtn">save changes</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toastEl"></div>
@@ -455,7 +586,6 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRrU18XC0Qk0FMOfGLsHq2tkGZUZE9C9i4auwYB6UXqgLSeUG7BdVMOl4wgEhGDmvl/exec';
     const SHEET_ID = '1Bqhn4mTEufBFet9Utr5uVr7REtnajKTmlxSVpSPvrnc';
     const TAB_NAME = 'A1';
-    const JSONP_PREFIX = 'callback'; // Your script uses prefix for JSONP
 
     let notes = [];
     let searchTerm = '';
@@ -482,7 +612,23 @@
     const drawerListContainer = document.getElementById('drawerListContainer');
     const toastEl = document.getElementById('toastEl');
 
-    const colorClasses = ['card-pink', 'card-salmon', 'card-green', 'card-yellow', 'card-blue', 'card-lavender', 'card-peach'];
+    const colorClasses = ['card-cream'];
+
+    // Format ISO timestamp → "30 Apr, 10:58 AM"
+    function formatTime(raw) {
+      if (!raw) return '';
+      try {
+        const d = new Date(raw);
+        if (isNaN(d)) return raw;
+        const day = d.getDate();
+        const mon = d.toLocaleString('en-IN', { month: 'short' });
+        let hr = d.getHours(), min = d.getMinutes();
+        const ampm = hr >= 12 ? 'PM' : 'AM';
+        hr = hr % 12 || 12;
+        const minStr = min < 10 ? '0' + min : min;
+        return `${day} ${mon}, ${hr}:${minStr} ${ampm}`;
+      } catch(e) { return raw; }
+    }
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -500,57 +646,56 @@
       }
     }
 
-    // Parse JSONP response: prefix({...})
-    function parseJSONP(text, prefix) {
-      if (!text) return null;
-      const trimmed = text.trim();
-      if (trimmed.startsWith(prefix + '(') && trimmed.endsWith(')')) {
-        const jsonStr = trimmed.substring(prefix.length + 1, trimmed.length - 1);
-        try {
-          return JSON.parse(jsonStr);
-        } catch (e) {
-          console.warn('JSON parse error', e);
-          return null;
+    // ── JSONP via <script> tag — only way that works with GAS redirects ──
+    function jsonpCall(params = {}) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('timeout'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          const el = document.getElementById(cbName);
+          if (el) el.remove();
         }
-      }
-      // Fallback: try direct JSON
-      try {
-        return JSON.parse(trimmed);
-      } catch (e) {
-        return null;
-      }
+
+        window[cbName] = function(data) {
+          cleanup();
+          if (!data) return reject(new Error('empty response'));
+          if (!data.ok) return reject(new Error(data.error || 'script error'));
+          resolve(data);
+        };
+
+        const urlParams = new URLSearchParams();
+        urlParams.append('sheetId', SHEET_ID);
+        urlParams.append('tabName', TAB_NAME);
+        urlParams.append('prefix', cbName);
+        urlParams.append('callback', cbName);
+        Object.keys(params).forEach(k => urlParams.append(k, params[k]));
+
+        const script = document.createElement('script');
+        script.id = cbName;
+        script.src = `${SCRIPT_URL}?${urlParams.toString()}`;
+        script.onerror = () => { cleanup(); reject(new Error('network error')); };
+        document.head.appendChild(script);
+      });
     }
 
     async function apiCall(params = {}) {
-      const urlParams = new URLSearchParams();
-      urlParams.append('sheetId', SHEET_ID);
-      urlParams.append('tabName', TAB_NAME);
-      urlParams.append('prefix', JSONP_PREFIX);
-      
-      Object.keys(params).forEach(key => {
-        urlParams.append(key, params[key]);
-      });
-
-      const url = `${SCRIPT_URL}?${urlParams.toString()}`;
-      const resp = await fetch(url);
-      const text = await resp.text();
-      const data = parseJSONP(text, JSONP_PREFIX);
-      
-      if (!data) throw new Error('Invalid response');
-      if (!data.ok) throw new Error(data.error || 'Unknown error');
-      return data;
+      return jsonpCall(params);
     }
 
     async function fetchNotes() {
       try {
         const data = await apiCall({ action: 'list' });
-        // Map items to our format
         notes = (data.items || []).map(item => ({
-          id: item.id,
           note: item.text,
           row: item.row,
           done: false,
-          timestamp: item.createdAt || ''
+          timestamp: formatTime(item.createdAt || '')
         }));
         setConnection(true);
         renderActive();
@@ -577,55 +722,70 @@
         const color = colorClasses[idx % colorClasses.length];
         const snippet = (note.note || '').length > 85 ? note.note.slice(0,82)+'…' : note.note;
         const safe = snippet.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const timeStr = note.timestamp ? `<div class="card-time">${note.timestamp}</div>` : '';
         html += `<div class="note-card ${color}" data-row="${note.row}">
-                  <div class="card-text">${safe}</div>
-                  <div class="archive-mark" data-arch="${note.row}">✓</div>
+                  <div class="card-inner">
+                    <div class="card-text">${safe}</div>
+                    ${timeStr}
+                  </div>
+                  <button class="archive-mark" data-arch="${note.row}" title="Done">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:#2a2a2a;pointer-events:none"><polyline points="20 6 9 17 4 12"/></svg>
+                  </button>
                 </div>`;
       });
       notesContainer.innerHTML = html;
+
+      // Card click → detail
       document.querySelectorAll('.note-card').forEach(card => {
         card.addEventListener('click', (e) => {
-          if (e.target.classList.contains('archive-mark')) return;
+          if (e.target.closest('.archive-mark')) return;
           const note = notes.find(n => n.row == card.dataset.row);
           if (note) showDetail(note);
         });
       });
-      document.querySelectorAll('.archive-mark').forEach(mark => {
-        mark.addEventListener('click', (e) => {
+
+      // Done button
+      document.querySelectorAll('.archive-mark').forEach(btn => {
+        btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          completeNote(mark.dataset.arch);
+          const rowId = btn.dataset.arch;
+          const noteObj = notes.find(n => n.row == rowId);
+          if (noteObj) {
+            addToArchive(noteObj);
+            noteObj.done = true;
+          }
+          renderActive();
+          completeNote(rowId);
         });
       });
     }
 
     function renderDrawer() {
       if (!drawerListContainer) return;
-      let filtered = [...notes];
+      let archived = loadArchive();
       if (archiveFilter.trim()) {
         const q = archiveFilter.toLowerCase();
-        filtered = filtered.filter(n => (n.note||'').toLowerCase().includes(q));
+        archived = archived.filter(n => (n.note||'').toLowerCase().includes(q));
       }
-      if (filtered.length === 0) {
-        drawerListContainer.innerHTML = '<div style="color:#8e8e93; padding:24px; text-align:center;">no notes</div>';
+      if (archived.length === 0) {
+        drawerListContainer.innerHTML = '<div style="color:#8e8e93; padding:32px 16px; text-align:center; font-size:14px;">no archived notes yet</div>';
         return;
       }
       let items = '';
-      filtered.forEach(n => {
+      archived.forEach(n => {
         const preview = (n.note || '').length > 70 ? n.note.slice(0,67)+'…' : n.note;
-        const badge = n.done ? 'badge' : 'badge active-badge';
-        const status = n.done ? 'archived' : 'active';
         items += `<div class="drawer-note" data-drawer-row="${n.row}">
                    <div class="drawer-note-text">${preview.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
-                   <div style="display:flex; justify-content:space-between; font-size:11px;">
-                     <span>${n.timestamp || ''}</span>
-                     <span class="${badge}">${status}</span>
+                   <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-top:6px;">
+                     <span style="color:#8e8e93;">${n.timestamp || ''}</span>
+                     <span class="badge">done ✓</span>
                    </div>
                  </div>`;
       });
       drawerListContainer.innerHTML = items;
       document.querySelectorAll('.drawer-note').forEach(el => {
         el.addEventListener('click', () => {
-          const note = notes.find(n => n.row == el.dataset.drawerRow);
+          const note = archived.find(n => n.row == el.dataset.drawerRow);
           closeDrawer();
           if (note) showDetail(note);
         });
@@ -635,29 +795,112 @@
     async function saveNote() {
       const text = noteInput.value.trim();
       if (!text) return;
-      saveBtn.textContent = 'saving...';
+
+      // Instant optimistic add — show immediately, reset input
+      const tempNote = {
+        note: text,
+        row: '__temp__' + Date.now(),
+        done: false,
+        timestamp: ''
+      };
+      notes.unshift(tempNote);
+      renderActive();
+      noteInput.value = '';
+      noteInput.focus();
+
+      // Save to backend in background
       try {
         await apiCall({ action: 'add', text: text, source: 'mobile' });
-        noteInput.value = '';
         showToast('saved ✓');
-        await fetchNotes();
+        fetchNotes(); // silent refresh to get real row from server
       } catch (e) {
         showToast('save failed');
+        // Remove the temp note on failure
+        notes = notes.filter(n => n.row !== tempNote.row);
+        renderActive();
+        noteInput.value = text; // restore text
         console.error(e);
-      } finally {
-        saveBtn.textContent = 'add note';
+      }
+    }
+
+    // ── Local archive store (persists across refresh) ──────
+    const ARCHIVE_KEY = 'ms_notes_archive';
+    function loadArchive() {
+      try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]'); } catch(e) { return []; }
+    }
+    function saveArchive(arr) {
+      try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(arr)); } catch(e) {}
+    }
+    function addToArchive(noteObj) {
+      const arr = loadArchive();
+      // Dedup by row OR by exact note text to prevent doubles
+      const exists = arr.find(n => n.row == noteObj.row || n.note === noteObj.note);
+      if (!exists) {
+        arr.unshift({ note: noteObj.note, row: noteObj.row, timestamp: noteObj.timestamp });
+        saveArchive(arr);
       }
     }
 
     async function completeNote(rowId) {
       try {
         await apiCall({ action: 'complete', row: rowId });
-        showToast('archived ✓');
-        await fetchNotes();
+        showToast('done ✓');
+        fetchNotes();
       } catch (e) {
-        showToast('archive error');
+        showToast('error — try again');
+        const noteObj = notes.find(n => n.row == rowId);
+        if (noteObj) noteObj.done = false;
+        renderActive();
       }
     }
+
+    let editingRow = null;
+    const editOverlay = document.getElementById('editOverlay');
+    const editTextarea = document.getElementById('editTextarea');
+    const editSaveBtn = document.getElementById('editSaveBtn');
+    const editCancelBtn = document.getElementById('editCancelBtn');
+
+    function openEdit(note) {
+      editingRow = note.row;
+      editTextarea.value = note.note || '';
+      editOverlay.classList.add('active');
+      setTimeout(() => { editTextarea.focus(); editTextarea.setSelectionRange(9999, 9999); }, 80);
+    }
+    function closeEdit() {
+      editOverlay.classList.remove('active');
+      editingRow = null;
+    }
+
+    async function saveEdit() {
+      const newText = editTextarea.value.trim();
+      if (!newText || !editingRow) { closeEdit(); return; }
+
+      const rowId = editingRow;
+      const noteObj = notes.find(n => n.row == rowId);
+      const oldText = noteObj ? noteObj.note : '';
+
+      // Optimistic update in UI
+      if (noteObj) noteObj.note = newText;
+      renderActive();
+      closeEdit();
+      showToast('saving…');
+
+      try {
+        // Try 'update' action — change this to match your GAS action name
+        await apiCall({ action: 'update', row: rowId, text: newText });
+        showToast('updated ✓');
+        fetchNotes();
+      } catch (e) {
+        console.error('Edit error:', e.message);
+        showToast('❌ ' + (e.message || 'update failed'));
+        if (noteObj) noteObj.note = oldText;
+        renderActive();
+      }
+    }
+
+    editSaveBtn.addEventListener('click', saveEdit);
+    editCancelBtn.addEventListener('click', closeEdit);
+    editOverlay.addEventListener('click', e => { if (e.target === editOverlay) closeEdit(); });
 
     function showDetail(note) {
       detailContent.textContent = note.note || '';
@@ -697,8 +940,51 @@
     closeDrawerBtn.addEventListener('click', closeDrawer);
     drawerOverlay.addEventListener('click', closeDrawer);
     archiveSearchInput.addEventListener('input', e => { archiveFilter = e.target.value; renderDrawer(); });
+    document.getElementById('clearArchiveBtn').addEventListener('click', () => {
+      if (loadArchive().length === 0) return;
+      if (confirm('Clear all archived notes?')) {
+        saveArchive([]);
+        renderDrawer();
+        showToast('archive cleared');
+      }
+    });
     closeDetailBtn.addEventListener('click', hideDetail);
     detailModal.addEventListener('click', e => { if (e.target === detailModal) hideDetail(); });
+
+    // ── Swipe gesture ──────────────────────────────────────
+    // Swipe LEFT-to-RIGHT from right edge  → open drawer
+    // Swipe RIGHT-to-LEFT inside drawer    → close drawer
+    let swipeStartX = 0, swipeStartY = 0, swipeTracking = false;
+    const EDGE_ZONE = 28;      // px from right edge to start open-swipe
+    const MIN_SWIPE = 52;      // min horizontal distance to trigger
+    const MAX_DRIFT = 60;      // max vertical drift allowed
+
+    document.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      swipeStartX = t.clientX;
+      swipeStartY = t.clientY;
+      const fromRightEdge = window.innerWidth - t.clientX;
+      // Track if starting from right edge (for open) OR inside open drawer (for close)
+      swipeTracking = fromRightEdge <= EDGE_ZONE || drawerPanel.classList.contains('open');
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (!swipeTracking) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - swipeStartX;
+      const dy = Math.abs(t.clientY - swipeStartY);
+      swipeTracking = false;
+      if (dy > MAX_DRIFT) return; // too vertical, ignore
+
+      const isDrawerOpen = drawerPanel.classList.contains('open');
+      if (!isDrawerOpen && dx < -MIN_SWIPE) {
+        // Swiped left-to-right from right edge → open
+        openDrawer();
+      } else if (isDrawerOpen && dx > MIN_SWIPE) {
+        // Swiped right-to-left inside drawer → close
+        closeDrawer();
+      }
+    }, { passive: true });
 
     fetchNotes();
   })();
